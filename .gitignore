@@ -56,6 +56,10 @@ CMakeUserPresets.json
 __pycache__/
 *.py[cod]
 *$py.class
+.mypy_cache/
+*.egg-info/
+dist/
+
 
 # Python build artifacts
 *.egg
