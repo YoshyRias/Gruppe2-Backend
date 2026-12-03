@@ -1,25 +1,25 @@
-from sqlite3 import Blob
-from fastapi import APIRouter
+import sqlalchemy
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from fastapi_restful.cbv import cbv
-from sqlalchemy import DateTime
+from sqlalchemy.orm import Session
+import database
+import models
 
 router = APIRouter(prefix="/maps", tags=["maps"])
 
-# Pydentic Schemas
 class MapBase(BaseModel):
-    sourceId: int
     name: str
-    createdAt: DateTime
+    createdAt: str
+    source: str
     frame: str
-    cellSize: int
+    cellSize: float
     width: int
     height: int
-    originX: int
-    originY: int
-    originYaw: int
-    rasterDate: Blob
-
+    originX: float
+    originY: float
+    originYaw: float
+    rasterData: bytes
 
 class MapResponse(MapBase):
     id: int
@@ -27,27 +27,52 @@ class MapResponse(MapBase):
 
 @cbv(router)
 class MapAPI():
+    db: Session = Depends(database.get_db)
     @router.get("/", response_model=list[MapResponse], status_code=200)
     def get_all_maps(self):
-        # Implementation for fetching all maps
-        pass
+        return self.db.query(models.Map).all()
 
     @router.get("/{id}", response_model=MapResponse, status_code=200)
     def get_map_by_id(self, id: int):
-        # Implementation for fetching a map by ID
-        pass
+        map = self.db.query(models.Map).filter(models.Map.id == id).first()
+        if not map:
+            raise HTTPException(status_code=404, detail="Map not found")
+        return map
 
     @router.post("/", response_model=MapResponse, status_code=201)
     def create_map(self, map: MapBase):
-        # Implementation for creating a new map
-        pass
-
-    @router.put("/{id}", response_model=MapResponse, status_code=200)
-    def update_map(self, id: int, map: MapBase):
-        # Implementation for updating an existing map
-        pass
+        new_map = models.Map(
+            name=map.name,
+            createdAt=map.createdAt,
+            source=map.source,
+            frame=map.frame,
+            cellSize=map.cellSize,
+            width=map.width,
+            height=map.height,
+            originX=map.originX,
+            originY=map.originY,
+            originYaw=map.originYaw,
+            rasterData=map.rasterData
+        )
+        self.db.add(new_map)
+        self.db.commit()
+        self.db.refresh(new_map)
+        return new_map
 
     @router.delete("/{id}", status_code=204)
     def delete_map(self, id: int):
-        # Implementation for deleting a map
-        pass
+        map = self.db.query(models.Map).filter(models.Map.id == id).first()
+        if map:
+            self.db.delete(map)
+            self.db.commit()
+        else:
+            raise HTTPException(status_code=404, detail="Map not found")
+
+
+healthrouter = APIRouter(prefix="/health", tags=["health"])
+
+@cbv(healthrouter)
+class HealthAPI():
+    @healthrouter.get("/", status_code=200)
+    def health_check(self):
+        return {"status": "healthy"} #TODO: Implement
