@@ -1,5 +1,9 @@
 from fastapi import FastAPI
 from map import router
+import database, models
+
+models.Base.metadata.create_all(bind=database.engine)
+
 app = FastAPI(title="myApp", description="myApp", version="1.0.0")
 
 
