@@ -12,7 +12,7 @@ app.include_router(router)
 
 @app.get("/")
 def root():
-    return {"Message": "Hello World"}
+    return {"Message": "This is the lovely backend of the Roboter project."}
 
 
 if __name__ == "__main__":
