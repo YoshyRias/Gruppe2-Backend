@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from map import router
+from routers import health, map, mapsession, roboter
 import database, models
 
 models.Base.metadata.create_all(bind=database.engine)
@@ -7,8 +7,10 @@ models.Base.metadata.create_all(bind=database.engine)
 app = FastAPI(title="myApp", description="myApp", version="1.0.0")
 
 
-# include map router
-app.include_router(router)
+app.include_router(health.router)
+app.include_router(map.router)
+app.include_router(mapsession.router)
+app.include_router(roboter.router)
 
 @app.get("/")
 def root():

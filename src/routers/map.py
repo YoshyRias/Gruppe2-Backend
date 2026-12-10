@@ -1,4 +1,3 @@
-import sqlalchemy
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from fastapi_restful.cbv import cbv
@@ -67,12 +66,3 @@ class MapAPI():
             self.db.commit()
         else:
             raise HTTPException(status_code=404, detail="Map not found")
-
-
-healthrouter = APIRouter(prefix="/health", tags=["health"])
-
-@cbv(healthrouter)
-class HealthAPI():
-    @healthrouter.get("/", status_code=200)
-    def health_check(self):
-        return {"status": "healthy"} #TODO: Implement

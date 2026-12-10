@@ -9,7 +9,6 @@ class Roboter(Base):
     id = Column(Integer, primary_key=True)
     name = Column(String, index=True)
     modell = Column(String, index=True)
-    createdAt = Column(String, index=True)
 
 class Mapsession(Base):
     __tablename__ = "mapsession"
