@@ -16,6 +16,7 @@ app.include_router(roboter.router)
 def root():
     return {"Message": "This is the lovely backend of the Roboter project."}
 
+#TODO: Add authentication and authorization
 
 if __name__ == "__main__":
     import uvicorn
