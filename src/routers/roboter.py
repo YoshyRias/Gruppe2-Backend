@@ -4,6 +4,8 @@ from fastapi_restful.cbv import cbv
 from sqlalchemy.orm import Session
 import database
 import models
+from auth import verify_api_key
+
 router = APIRouter(prefix="/roboter", tags=["roboter"])
 
 class RobotBase(BaseModel):
@@ -17,6 +19,7 @@ class RobotResponse(RobotBase):
 @cbv(router)
 class RobotAPI():
     db: Session = Depends(database.get_db)
+    api_key: str = Depends(verify_api_key)
     @router.get("/", response_model=list[RobotResponse], status_code=200)
     def get_all_robots(self):
         return self.db.query(models.Roboter).all()

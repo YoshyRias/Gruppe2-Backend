@@ -4,6 +4,7 @@ from fastapi_restful.cbv import cbv
 from sqlalchemy.orm import Session
 import database
 import models
+from auth import verify_api_key
 
 router = APIRouter(prefix="/maps", tags=["maps"])
 
@@ -27,6 +28,7 @@ class MapResponse(MapBase):
 @cbv(router)
 class MapAPI():
     db: Session = Depends(database.get_db)
+    api_key: str = Depends(verify_api_key)
     @router.get("/", response_model=list[MapResponse], status_code=200)
     def get_all_maps(self):
         return self.db.query(models.Map).all()
